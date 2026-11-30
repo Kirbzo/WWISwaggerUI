@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WebApplication4.Data;
 
 namespace WebApplication4.Controllers
 {
@@ -7,21 +9,28 @@ namespace WebApplication4.Controllers
     [Route("api/[controller]")]
     public class SalesTrackerController : ControllerBase
     {
-        public record Customer(string Name, string Company, int TotalOrders, decimal TotalSpent);
 
-        private static readonly List<Customer> AllCustomers = new()
+        private readonly WwiDbContext _context;
+        public record CustomerSummeryDTO(string Name, string Company, int TotalOrders, decimal TotalSpent);
+
+        public SalesTrackerController(WwiDbContext context)
         {
-            new("name1", "Wide World Importers",1000,1240.50m),
-            new("name2","Tailspin Toys Wholesale", 2000, 1512.00m),
-            new("name3","Northwind Traders", 3000, 675.30m),
-            new("name4","Coho Winery", 4000, 2450.00m),
-            new("name5","Adventure Works Retail", 5000, 1395.90m)
-        };
+            _context = context;
+        }
 
         [HttpGet]
-        public IActionResult GetCustomers([FromQuery] decimal? minSpent, [FromQuery] int? minOrders)
+        public async Task<IActionResult> GetCustomers([FromQuery] decimal? minSpent, [FromQuery] int? minOrders)
         {
-            var query = AllCustomers.AsEnumerable();
+            var query = _context.Customers
+                .AsNoTracking()
+                .Select(c => new { 
+                    Name = c.PrimaryContactPerson.FullName,
+                    Company = c.CustomerName,
+                    TotalOrders = c.Orders.Count,
+                    TotalSpent = c.Orders
+                        .SelectMany(o => o.OrderLines)
+                        .Sum(ol => (decimal?)(ol.Quantity * ol.UnitPrice)) ?? 0m
+                });
 
             if (minSpent.HasValue)
                 query = query.Where(c => c.TotalSpent >= minSpent.Value);
@@ -29,7 +38,10 @@ namespace WebApplication4.Controllers
             if (minOrders.HasValue)
                 query = query.Where(c => c.TotalOrders >= minOrders.Value);
 
-            var results = query.OrderByDescending(c => c.TotalSpent).ToList();
+            var results = await query
+                .OrderByDescending(c => c.TotalSpent)
+                .Select(c => new CustomerSummeryDTO(c.Name, c.Company, c.TotalOrders, c.TotalSpent))
+                .ToListAsync();
 
             if (!results.Any())
             {
