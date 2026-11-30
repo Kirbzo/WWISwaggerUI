@@ -11,7 +11,7 @@ builder.Services.AddControllers();
 
 builder.Services.AddDbContext<WwiDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("WWIConString")));
 
-builder.Services.AddScoped<ISalesTrackerService, SalesTrackerService>;
+builder.Services.AddScoped<ISalesTrackerService, SalesTrackerService>();
 
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
