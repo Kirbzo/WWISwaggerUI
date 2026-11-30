@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WebApplication4.Data;
+using WebApplication4.Repositories;
 using WebApplication4.Service;
 
 
@@ -12,7 +13,7 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<WwiDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("WWIConString")));
 
 builder.Services.AddScoped<ISalesTrackerService, SalesTrackerService>();
-
+builder.Services.AddScoped<ISalesTrackerRepoistory, SalesTrackerRepoistory>();
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
