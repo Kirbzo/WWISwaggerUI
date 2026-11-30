@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApplication4.Data;
+using WebApplication4.Service;
 
 namespace WebApplication4.Controllers
 {
@@ -10,55 +11,25 @@ namespace WebApplication4.Controllers
     public class SalesTrackerController : ControllerBase
     {
 
-        private readonly WwiDbContext _context;
+        private readonly ISalesTrackerService _salesTrackerService;
         public record CustomerSummeryDTO(string Name, string Company, int TotalOrders, decimal TotalSpent);
 
-        public SalesTrackerController(WwiDbContext context)
+        public SalesTrackerController(ISalesTrackerService salesTrackerService)
         {
-            _context = context;
+            _salesTrackerService = salesTrackerService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetCustomers([FromQuery] decimal? minSpent, [FromQuery] int? minOrders)
+        public async Task<ActionResult<CustomerTrackerResponse>> GetCustomers([FromQuery] decimal? minSpent, [FromQuery] int? minOrders)
         {
-            var query = _context.Customers
-                .AsNoTracking()
-                .Select(c => new { 
-                    Name = c.PrimaryContactPerson.FullName,
-                    Company = c.CustomerName,
-                    TotalOrders = c.Orders.Count,
-                    TotalSpent = c.Orders
-                        .SelectMany(o => o.OrderLines)
-                        .Sum(ol => (decimal?)(ol.Quantity * ol.UnitPrice)) ?? 0m
-                });
-
-            if (minSpent.HasValue)
-                query = query.Where(c => c.TotalSpent >= minSpent.Value);
-
-            if (minOrders.HasValue)
-                query = query.Where(c => c.TotalOrders >= minOrders.Value);
-
-            var results = await query
-                .OrderByDescending(c => c.TotalSpent)
-                .Select(c => new CustomerSummeryDTO(c.Name, c.Company, c.TotalOrders, c.TotalSpent))
-                .ToListAsync();
-
-            if (!results.Any())
+            if (minSpent < 0 || minOrders < 0) 
             {
-                return Ok(new
-                {
-                    message = "No customers meet the chosen filter criteria.",
-                    count = 0,
-                    customers = results
-                });
+                return BadRequest(new { message = "The Filtered Values Cannot be negative, please enter a positive number" });
             }
 
-            return Ok(new
-            {
-                message = "Success",
-                count = results.Count,
-                customers = results
-            });
+            var response = await _salesTrackerService.GetFilteredCustomersAsync(minSpent, minOrders);
+            return Ok(response);
+
 
         }
     }
