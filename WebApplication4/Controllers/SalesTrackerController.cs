@@ -23,14 +23,14 @@ namespace WebApplication4.Controllers
         {
             var query = _context.Customers
                 .AsNoTracking()
-                .Select(c => new CustomerSummeryDTO(
-                    c.PrimaryContactPerson.FullName,
-                    c.CustomerName,
-                    c.Orders.Count,
-                    c.Orders
+                .Select(c => new { 
+                    Name = c.PrimaryContactPerson.FullName,
+                    Company = c.CustomerName,
+                    TotalOrders = c.Orders.Count,
+                    TotalSpent = c.Orders
                         .SelectMany(o => o.OrderLines)
                         .Sum(ol => (decimal?)(ol.Quantity * ol.UnitPrice)) ?? 0m
-                ));
+                });
 
             if (minSpent.HasValue)
                 query = query.Where(c => c.TotalSpent >= minSpent.Value);
@@ -38,7 +38,10 @@ namespace WebApplication4.Controllers
             if (minOrders.HasValue)
                 query = query.Where(c => c.TotalOrders >= minOrders.Value);
 
-            var results = await query.OrderByDescending(c => c.TotalSpent).ToListAsync();
+            var results = await query
+                .OrderByDescending(c => c.TotalSpent)
+                .Select(c => new CustomerSummeryDTO(c.Name, c.Company, c.TotalOrders, c.TotalSpent))
+                .ToListAsync();
 
             if (!results.Any())
             {
