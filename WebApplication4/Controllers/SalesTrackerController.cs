@@ -23,7 +23,7 @@ namespace WebApplication4.Controllers
         {
             if (minSpent < 0 || minOrders < 0) 
             {
-                return BadRequest(new { message = "The Filtered Values Cannot be negative, please enter a positive number" });
+                return BadRequest(new { message = "The filtered values cannot be negative, please enter a positive number" });
             }
 
             var response = await _salesTrackerService.GetFilteredCustomersAsync(minSpent, minOrders);
