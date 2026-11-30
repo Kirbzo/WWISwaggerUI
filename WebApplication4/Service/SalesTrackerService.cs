@@ -7,12 +7,6 @@ namespace WebApplication4.Service
 {
 
 
-    public interface ISalesTrackerService
-    {
-        Task<CustomerTrackerResponse> GetFilteredCustomersAsync(decimal? minSpent, int? minOrders);
-
-    }
-
     public class SalesTrackerService : ISalesTrackerService
     {
         private readonly ISalesTrackerRepoistory _repository;
