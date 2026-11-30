@@ -1,6 +1,9 @@
-﻿namespace WebApplication4.Service
+﻿using WebApplication4.Data;
+
+namespace WebApplication4.Service
 {
-    public class ISalesTrackerService
+    public interface ISalesTrackerService
     {
+        Task<CustomerTrackerResponse> GetFilteredCustomersAsync(decimal? minSpent, int? minOrders);
     }
 }

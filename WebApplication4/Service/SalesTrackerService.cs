@@ -42,25 +42,32 @@ namespace WebApplication4.Service
 
             var results = await query
                 .OrderByDescending(c => c.TotalSpent)
-                .Select(c => new CustomerSummeryDTO(c.Name, c.Company, c.TotalOrders, c.TotalSpent))
+                .Select(c => new CustomerSummaryDTO
+                {
+                    Name = c.Name,
+                    Company = c.Company,
+                    TotalOrders = c.TotalOrders,
+                    TotalSpent = c.TotalSpent
+                })
                 .ToListAsync();
 
             if (!results.Any())
             {
-                return new CustomerTrackerResponse(
-                
-                    message = "No customers meet the chosen filter criteria.",
-                    count = 0,
-                    customers = results
-                );
+                return new CustomerTrackerResponse
+                {
+
+                    Message = "No customers meet the chosen filter criteria.",
+                    Count = 0,
+                    Customers = results
+                };
             }
 
-            return new CustomerTrackerResponse(
-            
-                message = "Success",
-                count = results.Count,
-                customers = results
-            );
+            return new CustomerTrackerResponse
+            {
+                Message = "Success",
+                Count = results.Count,
+                Customers = results
+            };
 
         }
     }
