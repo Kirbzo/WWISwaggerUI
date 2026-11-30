@@ -1,6 +1,9 @@
-﻿namespace WebApplication4.Repositories
+﻿using WebApplication4.Data;
+
+namespace WebApplication4.Repositories
 {
-    public class ISalesTrackerRepoistory
+    public interface ISalesTrackerRepoistory
     {
+        Task<List<CustomerSummaryDTO>> GetFilteredCustomersAsync(decimal? minSpent, int? minOrders);
     }
 }

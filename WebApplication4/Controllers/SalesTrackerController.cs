@@ -12,7 +12,6 @@ namespace WebApplication4.Controllers
     {
 
         private readonly ISalesTrackerService _salesTrackerService;
-        public record CustomerSummeryDTO(string Name, string Company, int TotalOrders, decimal TotalSpent);
 
         public SalesTrackerController(ISalesTrackerService salesTrackerService)
         {
